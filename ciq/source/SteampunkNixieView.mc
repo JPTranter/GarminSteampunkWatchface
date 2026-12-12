@@ -445,14 +445,16 @@ class SteampunkNixieView extends WatchUi.WatchFace {
 
     private function drawDate(dc as Graphics.Dc) as Void {
         // FORMAT_SHORT: day_of_week 1..7 (Sunday first) and month 1..12 as NUMBERS, which index
-        // the pre-rendered English ring patches (the device cannot rotate text at runtime).
+        // the pre-rendered ring patches (the device cannot rotate text at runtime), in the watch's own language:
+        // one patch set per language, picked by ringLang().
         var g = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var dow = g.day_of_week as Number;
         var month = g.month as Number;
         var key = month * 32 + (g.day as Number);
         if (key != _ringKey) {
-            _ringWd = WatchUi.loadResource(ringWeekday(dow)) as Graphics.BitmapType;
-            _ringMo = WatchUi.loadResource(ringMonth(month)) as Graphics.BitmapType;
+            var lang = ringLang();
+            _ringWd = WatchUi.loadResource(ringWeekday(dow, lang)) as Graphics.BitmapType;
+            _ringMo = WatchUi.loadResource(ringMonth(month, lang)) as Graphics.BitmapType;
             _ringKey = key;
         }
         if (_ringWd != null) {

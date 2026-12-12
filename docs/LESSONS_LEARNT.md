@@ -798,3 +798,27 @@ That face was lifted from this project and audited afterwards; the findings that
 - **Known limitations, both design-level:** the date ring is a set of pre-rendered ENGLISH weekday and month
   patches, so a non-English wrist reads English; and the clock is four nixie tubes, which is 24-hour only.
   Localising either needs new artwork and a new tube layout, not a change in the view.
+
+
+## The date ring in eight languages (2026-12-12)
+
+The ring is artwork, so a language is a patch set: `ciq/make_date_ring.py` now takes a `WORDS` table of
+three-letter weekday and month words and writes 19 opaque patches per language into
+`resources/drawables/ring/<code>/`, with `ring.xml`, `DateRing.mc` and `ringWeekday(dow, lang)` /
+`ringMonth(month, lang)` generated from the same run.
+
+Two rules came out of doing it:
+
+- **One crop rectangle for every language.** The words differ by a pixel here and there, so a set generated
+  against its OWN union box sat 1 px off the dial when the language changed. The box is now the union across
+  every language's masks, computed before any patch is written.
+- **A patch set per language costs nothing at runtime.** Eight languages (eng, deu, fre, spa, ita, dut, swe,
+  dan) took the build from 965 500 B to 965 500 B - the patches are crops of the same background and compress
+  to almost nothing. `ringLang()` follows `systemLanguage` with English as the fallback, and `RING_LANG` forces
+  a set for a capture.
+
+Proven on the simulator both ways: `RING_LANG = "deu"` reads SAM / DEZ on the dial, and the empty default reads
+SAT / DEC. Three-letter abbreviations, no dots - a dot costs a whole ring segment.
+
+Still design-level: the clock is four nixie tubes, so it is 24-hour only; an am/pm mark has no seat on the dial
+and would need a fifth tube or a new plate.
