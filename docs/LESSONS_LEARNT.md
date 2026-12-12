@@ -784,3 +784,17 @@ point size.**
 - **Report the treatment as measured ratios per element class** (machinery, each lamp, the counter's
   plate, the drums, the tubes) off the SHIPPING background, not as a claim about the code: the
   question the numbers answer is "did anything that is not background move?".
+
+
+## Applied from the WoodlandXmas audit (2026-12-12)
+
+That face was lifted from this project and audited afterwards; the findings that travel back here:
+
+- **Already correct:** heart rate uses the `ActivityMonitor` history chain (this repo was the source of that
+  fix), and `hrFraction` returns 0 for `null` or a reading at the floor, so a wrist with no measurement lights
+  nothing rather than a low zone.
+- **No exposure to the unit findings:** this face shows no distance, temperature or battery readout, so the
+  km/mi and degree-C/degree-F classes do not apply.
+- **Known limitations, both design-level:** the date ring is a set of pre-rendered ENGLISH weekday and month
+  patches, so a non-English wrist reads English; and the clock is four nixie tubes, which is 24-hour only.
+  Localising either needs new artwork and a new tube layout, not a change in the view.
